@@ -305,43 +305,43 @@ def _dbg(where):
 
 
 # ---------------------------------------------------------------------------
-# Glass-style UI helpers. Enigma2 cannot blur, so "glass" is built from layered
-# semi-transparent labels: soft top highlight, bright top edge, bottom shade and
-# a thin light border. Layers: bg=0, panels=1, colored widgets=2, glass=3, text=4.
+# Clean flat UI (same look as the PrimeCam screen): solid dark cards only, no
+# transparency, so every text stays sharp on top of live video.
+# Layers: bg=0, card edge=1, colored highlight=2, card fill=3, text/dots=4.
 # ---------------------------------------------------------------------------
-def _c(opacity, rgb):
-    """Color with opacity 0-255. Enigma2 alpha byte is inverted: 00 = solid, FF = transparent."""
-    return "#%02X%s" % (255 - opacity, rgb)
+SK_W, SK_H = 1100, 620
+BG, CARD, WELL, EDGE = "#070D1C", "#111A31", "#0A1226", "#25314D"
+DIM, SOFT, CYAN = "#8A96B4", "#B8C4DE", "#42D7FF"
+GLOW = ("#0F2749", "#0E2444", "#0D2140", "#0C1D3A", "#0A1932", "#09142A")   # soft top glow
+STATES = ("open", "closed", "wait")
+ST_TXT = {"open": "#3DE0A8", "closed": "#FF8FA3", "wait": "#FFC857"}        # big status text
+ST_EDGE = {"open": "#1FA97C", "closed": "#C0455F", "wait": "#C99A2E"}       # pill / chip border
+ST_PILL = {"open": "#7DF2CB", "closed": "#FFA9B9", "wait": "#FFD98A"}       # pill text
+BTN_DOT = {"green": "#22D39A", "red": "#FF5C7A", "yellow": "#FFC93C", "blue": "#4C8DFF"}
 
 
 def _lbl(x, y, w, h, color, z):
     return '<eLabel position="%d,%d" size="%d,%d" backgroundColor="%s" zPosition="%d" />\n' % (x, y, w, h, color, z)
 
 
-def _glass(x, y, w, h):
-    out = _lbl(x + 1, y + 1, w - 2, min(h // 2, 52), _c(34, "FFFFFF"), 3)   # soft top highlight
-    out += _lbl(x + 2, y + 1, w - 4, 2, _c(136, "FFFFFF"), 3)            # bright top edge
-    out += _lbl(x + 1, y + h - 4, w - 2, 3, _c(85, "000000"), 3)        # bottom shade
-    out += _lbl(x, y, w, 1, _c(85, "FFFFFF"), 3)                        # border
-    out += _lbl(x, y + h - 1, w, 1, _c(51, "FFFFFF"), 3)
-    out += _lbl(x, y, 1, h, _c(68, "FFFFFF"), 3)
-    out += _lbl(x + w - 1, y, 1, h, _c(68, "FFFFFF"), 3)
-    return out
+def _named(name, x, y, w, h, color, z):
+    return '<widget name="%s" position="%d,%d" size="%d,%d" backgroundColor="%s" zPosition="%d" />\n' % (
+        name, x, y, w, h, color, z)
 
 
-def _panel(x, y, w, h, color=_c(204, "10263F")):
-    return _lbl(x, y, w, h, color, 1) + _glass(x, y, w, h)
+def _box(x, y, w, h, fill=CARD, inset=1, hl=(), z=1):
+    """Flat card: 1px edge (z), optional colored highlight edges (z+1, shown/hidden), solid fill (z+2).
+    Boxes sitting on top of another card pass z=4 so they are drawn above that card's fill."""
+    out = _lbl(x, y, w, h, EDGE, z)
+    for name, color in hl:
+        out += _named(name, x, y, w, h, color, z + 1)
+    return out + _lbl(x + inset, y + inset, w - 2 * inset, h - 2 * inset, fill, z + 2)
 
 
-def _txt(name, x, y, w, h, font, color, halign="center", valign="center", z=4, extra=""):
+def _txt(name, x, y, w, h, font, color, halign="center", valign="center", z=4):
     return ('<widget name="%s" position="%d,%d" size="%d,%d" font="Regular;%d" halign="%s" valign="%s" '
-            'foregroundColor="%s" transparent="1" zPosition="%d" %s />\n') % (
-                name, x, y, w, h, font, halign, valign, color, z, extra)
-
-
-def _btn(name, x, y, w, h, font, fg, bg):
-    return ('<widget name="%s" position="%d,%d" size="%d,%d" font="Regular;%d" halign="center" valign="center" '
-            'foregroundColor="%s" backgroundColor="%s" zPosition="2" />\n') % (name, x, y, w, h, font, fg, bg)
+            'foregroundColor="%s" transparent="1" zPosition="%d" />\n') % (
+                name, x, y, w, h, font, halign, valign, color, z)
 
 
 def _logo_ok():
@@ -349,70 +349,84 @@ def _logo_ok():
 
 
 def _logo_block():
-    """Official logo (330x108) centered in the 764px header, or a text fallback."""
+    """Official logo (330x108) at the top-left, or a text fallback."""
     if _logo_ok():
-        return ('<ePixmap position="235,25" size="330,108" pixmap="%s" alphatest="blend" zPosition="4" />\n'
+        return ('<ePixmap position="30,16" size="330,108" pixmap="%s" alphatest="blend" zPosition="4" />\n'
                 % BRAND_BANNER_PATH)
-    return (_txt("brand", 45, 40, 710, 50, 34, "#FFFFFF") +
-            _txt("tagline", 45, 92, 710, 34, 22, "#42D7FF"))
+    return (_txt("brand", 30, 36, 480, 50, 34, "#FFFFFF", halign="left") +
+            _txt("tagline", 30, 88, 480, 34, 22, CYAN, halign="left"))
 
 
 def _frame(title):
-    s = '<screen name="%s" position="center,center" size="800,600" title="Online4Tech Web Gate" flags="wfNoBorder" backgroundColor="#050F1E">\n' % title
-    s += _lbl(0, 0, 800, 600, "#050F1E", 0)
-    for i, a in enumerate(("40", "34", "28", "1E", "14", "0A")):      # soft top glow (stepped fade)
-        s += _lbl(0, 5 + i * 50, 800, 50, _c(int(a, 16), "1B5A94"), 0)
-    s += _lbl(0, 0, 400, 5, "#00C8F0", 1) + _lbl(400, 0, 400, 5, "#1E88E5", 1)
-    s += _lbl(0, 593, 400, 7, "#1E88E5", 1) + _lbl(400, 593, 400, 7, "#00C8F0", 1)
-    s += _panel(18, 14, 764, 134)                                  # header
-    s += _logo_block()
-    return s
+    s = ('<screen name="%s" position="center,center" size="%d,%d" title="Online4Tech Control Center" '
+         'flags="wfNoBorder" backgroundColor="%s">\n') % (title, SK_W, SK_H, BG)
+    s += _lbl(0, 0, SK_W, SK_H, BG, 0)
+    for i, c in enumerate(GLOW):
+        s += _lbl(0, 4 + i * 22, SK_W, 22, c, 0)
+    half = SK_W // 2
+    s += _lbl(0, 0, half, 4, "#00C8F0", 1) + _lbl(half, 0, half, 4, "#1E88E5", 1)
+    s += _lbl(0, SK_H - 5, half, 5, "#1E88E5", 1) + _lbl(half, SK_H - 5, half, 5, "#00C8F0", 1)
+    return s + _logo_block()
 
 
 def _main_skin():
     s = _frame("OnlineWebControlScreen")
-    s += _txt("role", 28, 152, 744, 28, 17, "#42D7FF")
-    # status card
-    s += _btn("card_open", 28, 186, 744, 82, 20, "#FFFFFF", "#0E8F63")
-    s += _btn("card_closed", 28, 186, 744, 82, 20, "#FFFFFF", "#B5233F")
-    s += _btn("card_wait", 28, 186, 744, 82, 20, "#FFFFFF", "#9A6B00")
-    s += _glass(28, 186, 744, 82)
-    s += _txt("card_title", 28, 190, 744, 44, 32, "#FFFFFF")
-    s += _txt("card_sub", 28, 236, 744, 28, 16, "#E8F6FF")
-    # IP / PORT
-    s += _panel(28, 278, 364, 70) + _panel(408, 278, 364, 70)
-    s += _txt("ip_label", 38, 282, 344, 20, 14, "#83B6D8")
-    s += _txt("ip_value", 38, 302, 344, 42, 30, "#FFFFFF")
-    s += _txt("port_label", 418, 282, 344, 20, 14, "#83B6D8")
-    s += _txt("port_value", 418, 302, 344, 42, 30, "#55D7FF")
-    # URL
-    s += _panel(28, 358, 744, 50, _c(204, "0A1C30"))
-    s += _txt("url", 38, 362, 724, 42, 26, "#D7EAF8")
-    # gate buttons
-    s += _btn("green", 28, 422, 364, 80, 28, "#FFFFFF", "#10A875")
-    s += _btn("green_off", 28, 422, 364, 80, 24, "#6F9A8C", "#0C3A2E")
-    s += _btn("red", 408, 422, 364, 80, 28, "#FFFFFF", "#D52C55")
-    s += _btn("red_off", 408, 422, 364, 80, 24, "#A07582", "#40161F")
-    s += _glass(28, 422, 364, 80) + _glass(408, 422, 364, 80)
-    chips = (("chip_green", 34, "#10A875", "#FFFFFF"), ("chip_red", 220, "#D52C55", "#FFFFFF"),
-             ("chip_yellow", 406, "#D9A914", "#1A1400"), ("chip_blue", 592, "#2D7DD2", "#FFFFFF"))
-    for name, cx, bg, fg in chips:
-        s += _btn(name, cx, 510, 174, 32, 17, fg, bg) + _glass(cx, 510, 174, 32)
-    s += _txt("hint", 30, 546, 740, 26, 16, "#9DBFD8")
-    s += _txt("footer", 30, 574, 740, 18, 13, "#4E7899")
+
+    # --- top-right status pill ---
+    s += _box(870, 42, 200, 44, fill=WELL, inset=2,
+              hl=[("pb_" + st, ST_EDGE[st]) for st in STATES])
+    for st in STATES:
+        s += _txt("pt_" + st, 870, 42, 200, 44, 22, ST_PILL[st])
+
+    # --- left: big status + what the plugin is ---
+    for st in STATES:
+        s += _txt("st_" + st, 30, 150, 520, 76, 56, ST_TXT[st])
+    s += _txt("card_sub", 30, 228, 520, 30, 20, SOFT)
+    s += _txt("role", 30, 272, 520, 28, 21, CYAN)
+    s += _txt("role2", 30, 302, 520, 26, 17, DIM)
+
+    # --- right card: link to the web panel ---
+    s += _box(580, 148, 490, 176)
+    s += _txt("link_label", 580, 158, 490, 22, 14, DIM)
+    s += _box(600, 186, 450, 64, fill=WELL, z=4)
+    s += _txt("url", 600, 186, 450, 64, 30, "#FFFFFF", z=7)
+    s += _box(660, 264, 330, 40, fill=WELL, inset=2, z=4,
+              hl=[("cb_" + st, ST_EDGE[st]) for st in STATES])
+    s += _txt("chip", 660, 264, 330, 40, 17, "#FFFFFF", z=7)
+
+    # --- three info tiles: IP / PORT / VERSION ---
+    tiles = ((30, "ip", "#FFFFFF"), (382, "port", CYAN), (734, "ver", "#FFFFFF"))
+    for x, key, color in tiles:
+        s += _box(x, 346, 336, 78)
+        s += _txt(key + "_label", x, 354, 336, 20, 14, DIM)
+        s += _txt(key + "_value", x, 376, 336, 44, 34, color)
+
+    # --- four color buttons ---
+    xs = {"green": 30, "red": 294, "yellow": 558, "blue": 822}
+    for name in ("green", "red", "yellow", "blue"):
+        x = xs[name]
+        hl = [] if name == "blue" else [("hl_" + name, BTN_DOT[name])]
+        s += _box(x, 450, 248, 62, inset=2, hl=hl)
+        s += _lbl(x + 22, 474, 14, 14, BTN_DOT[name], 4)
+        s += _txt(name, x, 450, 248, 62, 26, "#FFFFFF")
+        if name in ("green", "red"):
+            s += _txt(name + "_off", x, 450, 248, 62, 22, "#6C7894")
+
+    s += _txt("hint", 30, 530, 1040, 28, 18, "#9DBFD8")
+    s += _txt("footer", 30, 580, 1040, 22, 13, "#4E7899")
     return s + "</screen>"
 
 
 def _help_skin():
     s = _frame("OnlineWebControlHelp")
-    s += _panel(18, 156, 764, 360, _c(204, "0A1C30"))
-    s += _txt("h1", 38, 164, 724, 34, 24, "#42D7FF", halign="right")
-    s += _txt("b1", 38, 200, 724, 100, 20, "#FFFFFF", halign="right", valign="top")
-    s += _txt("h2", 38, 306, 724, 34, 24, "#42D7FF", halign="right")
-    s += _txt("b2", 38, 342, 724, 100, 20, "#FFFFFF", halign="right", valign="top")
-    s += _txt("note", 38, 450, 724, 56, 17, "#9DBFD8", halign="right", valign="top")
-    s += _txt("hint", 30, 528, 740, 28, 17, "#9DBFD8")
-    s += _txt("footer", 30, 562, 740, 24, 13, "#4E7899")
+    s += _box(30, 146, 1040, 384)
+    s += _txt("h1", 56, 156, 988, 34, 26, CYAN, halign="right")
+    s += _txt("b1", 56, 194, 988, 110, 22, "#FFFFFF", halign="right", valign="top")
+    s += _txt("h2", 56, 312, 988, 34, 26, CYAN, halign="right")
+    s += _txt("b2", 56, 350, 988, 110, 22, "#FFFFFF", halign="right", valign="top")
+    s += _txt("note", 56, 466, 988, 56, 18, DIM, halign="right", valign="top")
+    s += _txt("hint", 30, 540, 1040, 28, 18, "#9DBFD8")
+    s += _txt("footer", 30, 580, 1040, 22, 13, "#4E7899")
     return s + "</screen>"
 
 
@@ -511,7 +525,7 @@ class OnlineWebControlHelp(Screen):
         self.skin = _help_skin()
         Screen.__init__(self, session)
         if not _logo_ok():
-            self["brand"] = Label("Online4Tech Web Gate")
+            self["brand"] = Label("Online4Tech Control Center")
             self["tagline"] = Label("خليك دايمًا أونلاين")
         self["h1"] = Label(HELP_H1)
         self["b1"] = Label(HELP_B1)
@@ -535,32 +549,39 @@ class OnlineWebControlScreen(Screen):
         self.session = session
         self.state = STATE_CLOSED
         self.ticks = 0
+        self.remote_version = None
 
         if not _logo_ok():
-            self["brand"] = Label("Online4Tech Web Gate")
+            self["brand"] = Label("Online4Tech Control Center")
             self["tagline"] = Label("خليك دايمًا أونلاين")
-        self["role"] = Label("بوابة التحكم في لوحة الويب  •  افتح أو اقفل الدخول عليها بضغطة زرار")
-        self["card_open"] = Label("")
-        self["card_closed"] = Label("")
-        self["card_wait"] = Label("")
-        self["card_title"] = Label("")
+
+        # per-state widgets (only the one matching the gate state is shown)
+        for st in STATES:
+            for prefix in ("st_", "pt_", "pb_", "cb_"):
+                self[prefix + st] = Label("")
+        for name in ("hl_green", "hl_red", "hl_yellow"):
+            self[name] = Label("")
+
+        self["role"] = Label("بوابة التحكم في لوحة الويب")
+        self["role2"] = Label("افتح أو اقفل الدخول عليها بضغطة زرار")
         self["card_sub"] = Label("")
+        self["link_label"] = Label("رابط لوحة الويب")
+        self["url"] = Label("")
+        self["chip"] = Label("")
         self["ip_label"] = Label("IP ADDRESS")
         self["ip_value"] = Label("")
         self["port_label"] = Label("PORT")
         self["port_value"] = Label(str(PORT))
-        self["url"] = Label("")
-        self["green"] = Label("▶  فتح")
+        self["ver_label"] = Label("VERSION")
+        self["ver_value"] = Label(VERSION or "N/A")
+        self["green"] = Label("فتح")
         self["green_off"] = Label("مفتوحة بالفعل")
-        self["red"] = Label("■  قفل")
+        self["red"] = Label("قفل")
         self["red_off"] = Label("مقفولة بالفعل")
-        self["chip_green"] = Label("الأخضر: فتح")
-        self["chip_red"] = Label("الأحمر: قفل")
-        self["chip_yellow"] = Label("الأصفر: تحديث")
-        self["chip_blue"] = Label("الأزرق: شرح")
+        self["yellow"] = Label("تحديث")
+        self["blue"] = Label("شرح")
         self["hint"] = Label("")
-        self.remote_version = None
-        self["footer"] = Label("ONLINE4TECH  •  VERSION %s" % (VERSION or "N/A"))
+        self["footer"] = Label("ONLINE4TECH  •  ONLINE CONTROL CENTER")
         self["actions"] = ActionMap(
             ["ColorActions", "OkCancelActions"],
             {
@@ -586,10 +607,21 @@ class OnlineWebControlScreen(Screen):
         self.onClose.append(self._on_close)
 
     # ---- lifecycle -------------------------------------------------------
+    def _update_available(self):
+        return bool(self.remote_version and _ver_tuple(self.remote_version) > _ver_tuple(VERSION))
+
     def _idle_hint(self):
-        if self.remote_version and _ver_tuple(self.remote_version) > _ver_tuple(VERSION):
+        if self._update_available():
             return "● يوجد إصدار جديد %s — اضغط الأصفر لتحديث البلجن" % self.remote_version
         return "الأصفر: تحديث البلجن من GitHub بضغطة واحدة"
+
+    def _refresh_update_ui(self):
+        new = self._update_available()
+        self["yellow"].setText("تحديث متاح" if new else "تحديث")
+        if new:
+            self["hl_yellow"].show()
+        else:
+            self["hl_yellow"].hide()
 
     def _check_updates(self):
         self.remote_version = get_remote_version()
@@ -612,6 +644,15 @@ class OnlineWebControlScreen(Screen):
             pass
 
     # ---- state handling --------------------------------------------------
+    def _show_state_widgets(self, suffix, pill_text, big_text):
+        for st in STATES:
+            for prefix in ("st_", "pt_", "pb_", "cb_"):
+                self[prefix + st].hide()
+        for prefix in ("st_", "pt_", "pb_", "cb_"):
+            self[prefix + suffix].show()
+        self["pt_" + suffix].setText(pill_text)
+        self["st_" + suffix].setText(big_text)
+
     def _set_state(self, state):
         self.state = state
         ip = get_ip()
@@ -619,48 +660,50 @@ class OnlineWebControlScreen(Screen):
         self["ip_value"].setText(ip)
         self["port_value"].setText(str(PORT))
 
-        for name in ("card_open", "card_closed", "card_wait",
-                     "green", "green_off", "red", "red_off"):
+        for name in ("green", "green_off", "red", "red_off", "hl_green", "hl_red"):
             self[name].hide()
 
         if state == STATE_OPEN:
-            self["card_open"].show()
-            self["card_title"].setText("●  البوابة مفتوحة")
+            self._show_state_widgets("open", "●  مفتوحة", "البوابة مفتوحة")
             self["card_sub"].setText("اللوحة شغالة وجاهزة للدخول من أي جهاز على نفس الشبكة")
             self["url"].setText(url)
+            self["chip"].setText("جاهزة للدخول من أي جهاز على الشبكة")
             self["green_off"].setText("مفتوحة بالفعل")
             self["green_off"].show()
             self["red"].show()
+            self["hl_red"].show()
             self["hint"].setText(self._idle_hint())
         elif state == STATE_CLOSED:
-            self["card_closed"].show()
-            self["card_title"].setText("●  البوابة مقفولة")
+            self._show_state_widgets("closed", "●  مقفولة", "البوابة مقفولة")
             self["card_sub"].setText("اللوحة متوقفة ومفيش دخول عليها")
-            self["url"].setText("اللوحة مقفولة  —  اضغط الأخضر للفتح")
+            self["url"].setText("اضغط الأخضر للفتح")
+            self["chip"].setText("اللوحة متوقفة")
             self["red_off"].setText("مقفولة بالفعل")
             self["green"].show()
+            self["hl_green"].show()
             self["red_off"].show()
             self["hint"].setText(self._idle_hint())
         elif state == STATE_OPENING:
-            self["card_wait"].show()
-            self["card_title"].setText("◌  جاري الفتح ...")
+            self._show_state_widgets("wait", "◌  جاري الفتح", "جاري الفتح ...")
             self["card_sub"].setText("")
             self["url"].setText(url)
+            self["chip"].setText("استنى لحظات")
             self["green_off"].setText("جاري الفتح ...")
             self["green_off"].show()
             self["red_off"].setText("مقفولة بالفعل")
             self["red_off"].show()
             self["hint"].setText("استنى لحظات لحد ما البورت يفتح")
         elif state == STATE_CLOSING:
-            self["card_wait"].show()
-            self["card_title"].setText("◌  جاري القفل ...")
+            self._show_state_widgets("wait", "◌  جاري القفل", "جاري القفل ...")
             self["card_sub"].setText("")
             self["url"].setText(url)
+            self["chip"].setText("استنى لحظات")
             self["green_off"].setText("مفتوحة بالفعل")
             self["green_off"].show()
             self["red_off"].setText("جاري القفل ...")
             self["red_off"].show()
             self["hint"].setText("استنى لحظات لحد ما البورت يتقفل")
+        self._refresh_update_ui()
 
     def refresh_status(self):
         if self.state in (STATE_OPENING, STATE_CLOSING):
@@ -698,7 +741,7 @@ class OnlineWebControlScreen(Screen):
                 self.refresh_status()
                 if self.remote_version and self.state in (STATE_OPEN, STATE_CLOSED):
                     self["hint"].setText(self._idle_hint())
-                    self["chip_yellow"].setText("تحديث متاح ●" if _ver_tuple(self.remote_version) > _ver_tuple(VERSION) else "الأصفر: تحديث")
+                    self._refresh_update_ui()
                 self.timer.start(AUTO_REFRESH_MS, True)
         except Exception as error:
             _dbg("tick")

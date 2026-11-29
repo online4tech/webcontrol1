@@ -768,7 +768,17 @@ class OnlineWebControlScreen(Screen):
     def do_update(self):
         if self.state in (STATE_OPENING, STATE_CLOSING):
             return
-        _show_result(self.session, "جاري الاتصال بمستودع GitHub وسحب آخر تحديثات Online4Tech...", timeout=3)
+        _show_result(self.session, "جاري فحص الإصدار على GitHub ...", timeout=2)
+        remote = get_remote_version()
+        if not remote:
+            _show_result(self.session, "تعذر الاتصال بـ GitHub. تأكد من الإنترنت وجرّب تاني.", timeout=6)
+            return
+        self.remote_version = remote
+        if _ver_tuple(remote) <= _ver_tuple(VERSION):
+            self._refresh_update_ui()
+            _show_result(self.session, "أنت على آخر إصدار (%s) ✔\nمفيش تحديث جديد." % (VERSION or remote), timeout=5)
+            return
+        _show_result(self.session, "يوجد إصدار جديد %s (الحالي %s)\nجاري سحب التحديث من GitHub ..." % (remote, VERSION), timeout=3)
         update_plugin(self.session)
 
     def show_help(self):

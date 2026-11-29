@@ -210,26 +210,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>online4tech | Web Control</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/icon.png">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <style>
-  :root {
-    --bg: #071321;
-    --card: #101f30;
-    --line: #24415a;
-    --gold: #55d7ff;
-    --gold-soft: rgba(85,215,255,.10);
-    --gold-line: rgba(85,215,255,.30);
-    --text: #f4f8fc;
-    --muted: #a8bfd0;
-    --field: #091827;
-  }
+  
   html { background: #090806; }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif; }
   body { background: radial-gradient(circle at 50% -8%, #1d1807 0%, var(--bg) 52%); background-attachment: fixed; color: var(--text); min-height: 100vh; padding: 14px 12px 30px; }
   .wrap { width: min(100%, 1580px); margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
-  .head, .stats, .foot { grid-column: 1 / -1; }
+  
   .head { padding: 14px 18px; }
   .stats { margin: 0; gap: 12px; }
   .card { margin: 0; padding: 16px; min-width: 0; }
@@ -248,19 +239,19 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .wrap { width: 100%; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .head, .stats, .foot { grid-column: 1; }
     .head { padding: 12px 10px; border-radius: 14px; }
-    .wm { font-size: 1.55rem; }
+    
     .head h1 { font-size: .9rem; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    
     .stat { padding: 9px 10px; }
     .stat .k { font-size: .7rem; }
     .stat .v { font-size: .88rem; }
     .card { border-radius: 14px; padding: 12px; }
-    .card-title { font-size: .98rem; }
+    
     .badge { font-size: .62rem; padding: 4px 8px; }
     .btn { padding: 10px 9px; font-size: .88rem; border-radius: 11px; }
     .hint { font-size: .76rem; }
     .console { min-height: 90px; max-height: 220px; font-size: .76rem; }
-    .row2 { gap: 8px; }
+    
     .pill { font-size: .86rem; padding: 11px 12px; }
   }
   @media (min-width: 641px) and (max-width: 900px) {
@@ -314,11 +305,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
   input, textarea { background: var(--field); border: 1px solid #1b1b19; border-radius: 10px; padding: 14px 12px; color: #fff; font-size: .9rem; direction: ltr; text-align: left; width: 100%; }
   input::placeholder, textarea::placeholder { color: #5a5850; }
   input:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: var(--gold); }
-  textarea { font-family: 'Courier New', monospace; min-height: 84px; resize: vertical; }
+  textarea { font-family: "Courier New", monospace; min-height: 84px; resize: vertical; }
   .row2 { display: flex; gap: 11px; }
   .row2 .btn { flex: 1; }
 
-  .console { background: #040404; border: 1px solid #161614; border-radius: 12px; padding: 14px; font-family: 'Courier New', monospace; font-size: .82rem; color: #9be3b9; min-height: 150px; max-height: 340px; overflow-y: auto; direction: ltr; text-align: left; white-space: pre-wrap; line-height: 1.55; }
+  .console { background: #040404; border: 1px solid #161614; border-radius: 12px; padding: 14px; font-family: "Courier New", monospace; font-size: .82rem; color: #9be3b9; min-height: 150px; max-height: 340px; overflow-y: auto; direction: ltr; text-align: left; white-space: pre-wrap; line-height: 1.55; }
 
   .brand-tagline { color: #e4c65d; font-size: 1rem; font-weight: 800; letter-spacing: .4px; margin: -3px 0 8px; text-shadow: 0 0 18px rgba(228,198,93,.18); }
   .footer-title { color: #d9bd68; font-size: 1.12rem; font-weight: 800; margin: 0 0 12px; }
@@ -415,12 +406,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     background: #080d12;
     border-radius: 14px;
   }
-  .foot { margin-top: 2px; }
+  
   .pill-dark { border-color: #2b3944; background: #141e27; }
   .power { color: #9aa8b4; }
   @media (max-width: 900px) {
     .wrap { gap: 13px; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    
     .card { padding: 15px; }
   }
   @media (max-width: 640px) {
@@ -434,10 +425,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .card { padding: 14px; border-radius: 16px; }
     .card-head { min-height: 44px; margin-bottom: 13px; }
     .card-title { font-size: .98rem; }
-    .card .stack { gap: 8px; }
+    
     .btn { padding: 10px 8px; font-size: .84rem; }
     .console { min-height: 100px; max-height: 210px; }
-    .row2 { gap: 8px; }
+    
   }
 
   /* Online4Tech desktop: calm, full-width vertical layout */
@@ -564,18 +555,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .card { padding: 18px; }
   }
   @media (max-width: 640px) {
-    body { padding: 9px 8px 18px; }
+    
     .wrap { gap: 11px; }
-    .head { padding: 16px 12px; }
-    .wm { font-size: 1.55rem; }
-    .head h1 { font-size: .84rem; }
+    
+    
+    
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .stat { padding: 10px; }
+    
     .card { padding: 13px; border-radius: 13px; }
     .card-head { margin-bottom: 13px; }
     .card .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .btn { min-height: 42px; padding: 9px 7px; font-size: .82rem; }
-    .row2 { gap: 8px; }
+    
     .console { min-height: 100px; max-height: 220px; }
   }
 
@@ -1252,7 +1243,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   <div class="head">
     <div class="brand-banner-wrap">
-      <img class="brand-banner-img" src="%%BRAND_BANNER_SRC%%" alt="Online4Tech — خليك دايما اونلاين" loading="eager" decoding="sync" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://raw.githubusercontent.com/online4tech/webcontrol1/main/assets/o4t-main-logo.png?v=20261121';}else{this.style.display='none';document.getElementById('o4t_fallback_logo').style.display='block';}">
+      <img class="brand-banner-img" src="%%BRAND_BANNER_SRC%%" alt="Online4Tech — خليك دايما اونلاين" loading="eager" decoding="async" fetchpriority="high" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://raw.githubusercontent.com/online4tech/webcontrol1/main/assets/o4t-main-logo.png?v=20261121';}else{this.style.display='none';document.getElementById('o4t_fallback_logo').style.display='block';}">
     </div>
     <div id="o4t_fallback_logo" style="display:none">
       <div class="logo" role="img" aria-label="Online4Tech">
@@ -1472,7 +1463,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       } else { $('s_temp').textContent = '--'; }
     } catch (e) { $('s_emu').textContent = 'غير متصل'; $('s_emu').className = 'v bad'; }
   }
-  loadStats(); setInterval(loadStats, 5000);
+  loadStats(); setInterval(function () { if (!document.hidden) loadStats(); }, 5000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadStats(); });
 
   /* التحكم السريع */
   async function control(action, label, confirmIt) {
@@ -2412,6 +2404,9 @@ class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
     allow_reuse_address = True
 
 
+PAGE_CACHE = {}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -2442,18 +2437,33 @@ class Handler(BaseHTTPRequestHandler):
             return
         clean_path = self.path.split("?", 1)[0]
         if clean_path in ("/", "/index.html"):
-            # Embed the bundled logo directly in the HTML. This avoids a second
-            # mobile-browser request to /assets/banner.png and works offline.
+            # The logo is served as a normal cached file (/assets/banner.png) instead of being
+            # embedded as base64: the page stays tiny and the browser downloads the logo once.
             banner_data = get_brand_asset("banner.png")
-            banner_src = ("data:image/png;base64," + base64.b64encode(banner_data).decode("ascii")
-                          if banner_data else "/assets/banner.png?v=20261121")
-            page = (HTML_PAGE.replace("%%PORT%%", str(PORT)).replace("%%SUPPORT%%", SUPPORT_URL)
-                    .replace("%%SITE%%", SITE_URL).replace("%%STORE%%", STORE_URL)
-                    .replace("%%BRAND_BANNER_SRC%%", banner_src))
+            banner_src = "/assets/banner.png?v=%d" % (len(banner_data) if banner_data else 0)
+            key = banner_src
+            cached = PAGE_CACHE.get(key)
+            if cached is None:
+                page = (HTML_PAGE.replace("%%PORT%%", str(PORT)).replace("%%SUPPORT%%", SUPPORT_URL)
+                        .replace("%%SITE%%", SITE_URL).replace("%%STORE%%", STORE_URL)
+                        .replace("%%BRAND_BANNER_SRC%%", banner_src)).encode("utf-8")
+                try:
+                    import gzip
+                    gz = gzip.compress(page, 6)
+                except Exception:
+                    gz = None
+                cached = PAGE_CACHE[key] = (page, gz)
+            page, gz = cached
+            use_gz = gz is not None and "gzip" in self.headers.get("Accept-Encoding", "")
+            body = gz if use_gz else page
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Vary", "Accept-Encoding")
+            if use_gz:
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(page.encode("utf-8"))
+            self.wfile.write(body)
         elif clean_path in ("/assets/banner.png", "/assets/icon.png"):
             data = get_brand_asset(os.path.basename(clean_path))
             if data:

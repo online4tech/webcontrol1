@@ -214,6 +214,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/icon.png">
 <link rel="apple-touch-icon" href="/assets/icon.png">
+<script>try{var _l=localStorage.getItem('o4t_layout'),_s=localStorage.getItem('o4t_sec');document.documentElement.setAttribute('data-layout',_l==='b'?'b':'a');document.documentElement.setAttribute('data-sec',/^(quick|iptv|emu|channels|cccam|terminal)$/.test(_s||'')?_s:'quick');}catch(e){document.documentElement.setAttribute('data-layout','a');document.documentElement.setAttribute('data-sec','quick');}</script>
 <style>
   
   html { background: #090806; }
@@ -1236,9 +1237,67 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .card { padding:14px !important; }
   }
 
+
+  /* ===== Desktop layout switcher: design 1 (wide, 2 columns) / design 2 (side menu) — >= 981px only ===== */
+  .layout-switch, .side { display: none; }
+  @media (min-width: 981px) {
+    .layout-switch { display: flex; position: fixed; top: 12px; left: 14px; z-index: 60; background: #0a1226; border: 1px solid #25314d; border-radius: 12px; padding: 3px; gap: 2px; }
+    .layout-switch button { font: 700 12px 'Cairo','Segoe UI',Tahoma,sans-serif; color: #8a96b4; background: transparent; border: 0; border-radius: 9px; padding: 7px 12px; cursor: pointer; }
+    .layout-switch button[aria-pressed="true"] { background: #14213d; color: #55d7ff; }
+
+    html[data-layout="a"] body { display: block !important; padding: 18px clamp(14px, 2vw, 32px) 30px !important; }
+    html[data-layout="a"] .wrap { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: start !important; width: 100% !important; max-width: 1480px !important; gap: 16px !important; margin: 0 auto !important; }
+    html[data-layout="a"] .wrap > .head, html[data-layout="a"] .wrap > .stats, html[data-layout="a"] .wrap > .foot,
+    html[data-layout="a"] .wrap > .terminal-card, html[data-layout="a"] .wrap > .console-card { grid-column: 1 / -1 !important; }
+    html[data-layout="a"] .wrap > .head { grid-row: 1 !important; }
+    html[data-layout="a"] .wrap > .stats { grid-row: 2 !important; }
+    html[data-layout="a"] .wrap > .quick-card { grid-column: 1 !important; grid-row: 3 !important; }
+    html[data-layout="a"] .wrap > .channels-card { grid-column: 1 !important; grid-row: 4 !important; }
+    html[data-layout="a"] .wrap > .iptv-card { grid-column: 2 !important; grid-row: 3 / span 2 !important; }
+    html[data-layout="a"] .wrap > .emu-card { grid-column: 1 !important; grid-row: 5 !important; }
+    html[data-layout="a"] .wrap > .cccam-card { grid-column: 2 !important; grid-row: 5 !important; }
+    html[data-layout="a"] .wrap > .terminal-card { grid-row: 6 !important; }
+    html[data-layout="a"] .wrap > .console-card { grid-row: 7 !important; }
+    html[data-layout="a"] .wrap > .foot { grid-row: 8 !important; }
+
+    html[data-layout="b"] body { display: block !important; padding: 56px 28px 30px 276px !important; }
+    html[data-layout="b"] .side { display: flex; flex-direction: column; gap: 6px; position: fixed; top: 0; right: 0; bottom: 0; width: 240px; padding: 22px 14px; box-sizing: border-box; background: #0a1226; border-left: 1px solid #25314d; z-index: 40; overflow-y: auto; }
+    .side img { width: 100%; height: auto; margin-bottom: 14px; }
+    .side button { display: flex; align-items: center; gap: 10px; text-align: right; padding: 12px 14px; border: 0; border-radius: 12px; background: transparent; color: #9fb0cc; font: 600 15px 'Cairo','Segoe UI',Tahoma,sans-serif; cursor: pointer; }
+    .side button .dot { width: 10px; height: 10px; border-radius: 50%; background: #25314d; flex: none; }
+    .side button:hover { background: #101c34; }
+    .side button[aria-current="true"] { background: #14213d; color: #fff; }
+    .side button[aria-current="true"] .dot { background: #55d7ff; }
+    .side .ver { margin-top: auto; padding: 0 8px; font-size: 12px; color: #8a96b4; }
+    html[data-layout="b"] .wrap { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; align-items: start !important; width: 100% !important; max-width: 1180px !important; gap: 16px !important; margin: 0 !important; }
+    html[data-layout="b"] .wrap > .head { padding: 14px 20px !important; min-height: 0 !important; }
+    html[data-layout="b"] .head .brand-banner-wrap, html[data-layout="b"] .head .logo, html[data-layout="b"] .head .brand-tagline { display: none !important; }
+    html[data-layout="b"] .wrap > .card { display: none !important; grid-column: 1 !important; }
+    html[data-layout="b"][data-sec="quick"] .wrap > .quick-card,
+    html[data-layout="b"][data-sec="iptv"] .wrap > .iptv-card,
+    html[data-layout="b"][data-sec="emu"] .wrap > .emu-card,
+    html[data-layout="b"][data-sec="channels"] .wrap > .channels-card,
+    html[data-layout="b"][data-sec="cccam"] .wrap > .cccam-card,
+    html[data-layout="b"][data-sec="terminal"] .wrap > .terminal-card,
+    html[data-layout="b"][data-sec="terminal"] .wrap > .console-card { display: block !important; }
+  }
 </style>
 </head>
 <body>
+<div class="layout-switch" role="group" aria-label="تصميم الصفحة">
+  <button type="button" data-layout="a" aria-pressed="true">تصميم 1 · عرض كامل</button>
+  <button type="button" data-layout="b" aria-pressed="false">تصميم 2 · قائمة جانبية</button>
+</div>
+<nav class="side" aria-label="أقسام اللوحة">
+  <img src="%%BRAND_BANNER_SRC%%" alt="Online4Tech" onerror="this.style.display='none'">
+  <button type="button" data-sec="quick"><span class="dot"></span>التحكم السريع</button>
+  <button type="button" data-sec="iptv"><span class="dot"></span>IPTV والبلجنات</button>
+  <button type="button" data-sec="emu"><span class="dot"></span>الإيميولاتور</button>
+  <button type="button" data-sec="channels"><span class="dot"></span>القنوات والأدوات</button>
+  <button type="button" data-sec="cccam"><span class="dot"></span>CCcam</button>
+  <button type="button" data-sec="terminal"><span class="dot"></span>التيرمنال</button>
+  <div class="ver">ONLINE4TECH</div>
+</nav>
 <div class="wrap">
 
   <div class="head">
@@ -1270,7 +1329,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="stack">
       <button class="btn b-yellow" onclick="control('restart_emu','ريستارت الايمو',false)">🔄 ريستارت الايمو</button>
       <button class="btn b-blue"   onclick="control('restart_gui','ريستارت الواجهة',true)">🖥️ ريستارت الواجهة</button>
-      <button class="btn b-red"    onclick="control('reboot','ريستارت الرسيفر',true)">⏻ ريستارت الرسيفر</button>
+      <button class="btn b-red"    onclick="control('reboot','ريستارت الرسيفر',true)">🔌 ريستارت الرسيفر</button>
       <button class="btn b-green"  onclick="control('update_panel','تحديث اللوحة',true)">⬇️ تحديث اللوحة</button>
     </div>
   </div>
@@ -1698,6 +1757,25 @@ HTML_PAGE = r"""<!DOCTYPE html>
     } catch (e) { log('❌ خطأ أثناء تنفيذ الأمر: ' + e, true); }
     setBusy(false);
   }
+</script>
+<script>
+(function () {
+  var root = document.documentElement;
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+  function paint() {
+    var l = root.getAttribute('data-layout'), c = root.getAttribute('data-sec');
+    each('.layout-switch button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-layout') === l)); });
+    each('.side button[data-sec]', function (b) { if (b.getAttribute('data-sec') === c) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  each('.layout-switch button', function (b) {
+    b.addEventListener('click', function () { var v = b.getAttribute('data-layout'); root.setAttribute('data-layout', v); save('o4t_layout', v); paint(); window.scrollTo(0, 0); });
+  });
+  each('.side button[data-sec]', function (b) {
+    b.addEventListener('click', function () { var v = b.getAttribute('data-sec'); root.setAttribute('data-sec', v); save('o4t_sec', v); paint(); window.scrollTo(0, 0); });
+  });
+  paint();
+})();
 </script>
 </body>
 </html>

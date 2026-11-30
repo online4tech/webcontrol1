@@ -214,7 +214,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/icon.png">
 <link rel="apple-touch-icon" href="/assets/icon.png">
-<script>try{var _l=localStorage.getItem('o4t_layout'),_s=localStorage.getItem('o4t_sec');document.documentElement.setAttribute('data-layout',_l==='b'?'b':'a');document.documentElement.setAttribute('data-sec',/^(quick|iptv|emu|channels|cccam|terminal)$/.test(_s||'')?_s:'quick');}catch(e){document.documentElement.setAttribute('data-layout','a');document.documentElement.setAttribute('data-sec','quick');}</script>
+<script>try{var _l=localStorage.getItem('o4t_layout'),_s=localStorage.getItem('o4t_sec');document.documentElement.setAttribute('data-layout',_l==='b'?'b':'a');document.documentElement.setAttribute('data-sec',/^(quick|iptv|emu|channels|cccam|terminal|contact)$/.test(_s||'')?_s:'quick');}catch(e){document.documentElement.setAttribute('data-layout','a');document.documentElement.setAttribute('data-sec','quick');}</script>
 <style>
   
   html { background: #090806; }
@@ -1239,14 +1239,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 
   /* ===== Desktop layout switcher: design 1 (wide, 2 columns) / design 2 (side menu) — >= 981px only ===== */
-  .layout-switch, .side { display: none; }
+  .layout-switch, .side, .bhead { display: none; }
   @media (min-width: 981px) {
     .layout-switch { display: flex; position: fixed; top: 12px; left: 14px; z-index: 60; background: #0a1226; border: 1px solid #25314d; border-radius: 12px; padding: 3px; gap: 2px; }
     .layout-switch button { font: 700 12px 'Cairo','Segoe UI',Tahoma,sans-serif; color: #8a96b4; background: transparent; border: 0; border-radius: 9px; padding: 7px 12px; cursor: pointer; }
     .layout-switch button[aria-pressed="true"] { background: #14213d; color: #55d7ff; }
 
-    html[data-layout="a"] body { display: block !important; padding: 18px clamp(14px, 2vw, 32px) 30px !important; }
-    html[data-layout="a"] .wrap { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: start !important; width: 100% !important; max-width: 1480px !important; gap: 16px !important; margin: 0 auto !important; }
+    /* ---------- design 1: wide, two columns ---------- */
+    html[data-layout="a"] body { display: block !important; padding: 56px clamp(14px, 2vw, 32px) 30px !important; }
+    html[data-layout="a"] .wrap { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-areas: none !important; grid-auto-flow: row !important; align-items: start !important; width: 100% !important; max-width: 1480px !important; min-height: 0 !important; gap: 16px !important; margin: 0 auto !important; }
+    html[data-layout="a"] .wrap > * { grid-area: auto !important; width: 100% !important; }
     html[data-layout="a"] .wrap > .head, html[data-layout="a"] .wrap > .stats, html[data-layout="a"] .wrap > .foot,
     html[data-layout="a"] .wrap > .terminal-card, html[data-layout="a"] .wrap > .console-card { grid-column: 1 / -1 !important; }
     html[data-layout="a"] .wrap > .head { grid-row: 1 !important; }
@@ -1260,7 +1262,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     html[data-layout="a"] .wrap > .console-card { grid-row: 7 !important; }
     html[data-layout="a"] .wrap > .foot { grid-row: 8 !important; }
 
-    html[data-layout="b"] body { display: block !important; padding: 56px 28px 30px 276px !important; }
+    /* ---------- design 2: side menu + one section at a time ---------- */
+    html[data-layout="b"], html[data-layout="b"] body { background: #070d1c !important; }
+    html[data-layout="b"] body { display: block !important; padding: 44px 272px 30px 28px !important; }
+    html[data-layout="b"] body::before, html[data-layout="b"] body::after,
+    html[data-layout="b"] .head::before, html[data-layout="b"] .head::after,
+    html[data-layout="b"] .card::before, html[data-layout="b"] .card::after { display: none !important; }
     html[data-layout="b"] .side { display: flex; flex-direction: column; gap: 6px; position: fixed; top: 0; right: 0; bottom: 0; width: 240px; padding: 22px 14px; box-sizing: border-box; background: #0a1226; border-left: 1px solid #25314d; z-index: 40; overflow-y: auto; }
     .side img { width: 100%; height: auto; margin-bottom: 14px; }
     .side button { display: flex; align-items: center; gap: 10px; text-align: right; padding: 12px 14px; border: 0; border-radius: 12px; background: transparent; color: #9fb0cc; font: 600 15px 'Cairo','Segoe UI',Tahoma,sans-serif; cursor: pointer; }
@@ -1269,17 +1276,57 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .side button[aria-current="true"] { background: #14213d; color: #fff; }
     .side button[aria-current="true"] .dot { background: #55d7ff; }
     .side .ver { margin-top: auto; padding: 0 8px; font-size: 12px; color: #8a96b4; }
-    html[data-layout="b"] .wrap { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; align-items: start !important; width: 100% !important; max-width: 1180px !important; gap: 16px !important; margin: 0 !important; }
-    html[data-layout="b"] .wrap > .head { padding: 14px 20px !important; min-height: 0 !important; }
-    html[data-layout="b"] .head .brand-banner-wrap, html[data-layout="b"] .head .logo, html[data-layout="b"] .head .brand-tagline { display: none !important; }
-    html[data-layout="b"] .wrap > .card { display: none !important; grid-column: 1 !important; }
+
+    html[data-layout="b"] .wrap { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: none !important; grid-auto-flow: row !important; align-items: start !important; width: 100% !important; max-width: 1180px !important; min-height: 0 !important; gap: 16px !important; margin: 0 !important; }
+    html[data-layout="b"] .wrap > * { grid-area: auto !important; grid-column: 1 !important; width: 100% !important; }
+    html[data-layout="b"] .wrap > .head { display: flex !important; flex-direction: row !important; align-items: flex-start !important; justify-content: space-between !important; gap: 16px !important; min-height: 0 !important; padding: 0 0 4px !important; background: none !important; border: 0 !important; box-shadow: none !important; text-align: right !important; }
+    html[data-layout="b"] .head .brand-banner-wrap, html[data-layout="b"] .head h1, html[data-layout="b"] #o4t_fallback_logo { display: none !important; }
+    html[data-layout="b"] .bhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; width: 100%; }
+    .bhead-title { font: 800 30px 'Cairo','Segoe UI',Tahoma,sans-serif; color: #fff; line-height: 1.3; }
+    .bhead-sub { font: 400 14px 'Cairo','Segoe UI',Tahoma,sans-serif; color: #8a96b4; }
+    .conn-pill { display: flex; align-items: center; gap: 10px; border: 2px solid #1fa97c; border-radius: 24px; padding: 8px 18px; font: 700 14px 'Cairo','Segoe UI',Tahoma,sans-serif; color: #7df2cb; white-space: nowrap; }
+    .conn-pill .dot { width: 12px; height: 12px; border-radius: 50%; background: #3de0a8; }
+    .conn-pill.off { border-color: #c99a2e; color: #ffd98a; }
+    .conn-pill.off .dot { background: #ffc857; }
+
+    html[data-layout="b"] .stats { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
+    html[data-layout="b"] .stat { background: #111a31 !important; border: 1px solid #25314d !important; border-radius: 14px !important; padding: 16px 18px !important; box-shadow: none !important; backdrop-filter: none !important; text-align: right; }
+    html[data-layout="b"] .stat .k { color: #8a96b4 !important; font-size: 12px !important; font-weight: 600 !important; justify-content: flex-start !important; }
+    html[data-layout="b"] .stat .k span:last-child { display: none !important; }
+    html[data-layout="b"] .stat .v { color: #fff !important; font-size: 22px !important; font-weight: 800 !important; margin-top: 4px !important; overflow-wrap: anywhere; }
+    html[data-layout="b"] #s_emu { color: #42d7ff !important; }
+    html[data-layout="b"] .stat.has-bar::after { content: ""; display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: linear-gradient(270deg, var(--c, #42d7ff) var(--p, 0%), #0a1226 var(--p, 0%)); }
+
+    html[data-layout="b"] .wrap > .card, html[data-layout="b"] .wrap > .foot { display: none !important; }
     html[data-layout="b"][data-sec="quick"] .wrap > .quick-card,
+    html[data-layout="b"][data-sec="quick"] .wrap > .iptv-card,
     html[data-layout="b"][data-sec="iptv"] .wrap > .iptv-card,
     html[data-layout="b"][data-sec="emu"] .wrap > .emu-card,
     html[data-layout="b"][data-sec="channels"] .wrap > .channels-card,
     html[data-layout="b"][data-sec="cccam"] .wrap > .cccam-card,
     html[data-layout="b"][data-sec="terminal"] .wrap > .terminal-card,
-    html[data-layout="b"][data-sec="terminal"] .wrap > .console-card { display: block !important; }
+    html[data-layout="b"][data-sec="terminal"] .wrap > .console-card,
+    html[data-layout="b"][data-sec="contact"] .wrap > .foot { display: block !important; }
+    html[data-layout="b"] .wrap > .card { background: #111a31 !important; border: 1px solid #25314d !important; border-radius: 16px !important; box-shadow: none !important; backdrop-filter: none !important; padding: 22px !important; height: auto !important; }
+    html[data-layout="b"] .card-head { border-bottom: 1px solid #25314d !important; }
+    html[data-layout="b"] .card-title { color: #42d7ff !important; font-size: 20px !important; font-weight: 800 !important; }
+    html[data-layout="b"] .wrap > .quick-card { background: none !important; border: 0 !important; padding: 0 !important; }
+    html[data-layout="b"] .quick-card .card-head { display: none !important; }
+    html[data-layout="b"] .quick-card .stack { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
+
+    html[data-layout="b"] .btn { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 12px !important; min-height: 64px; padding: 0 18px !important; background: #111a31 !important; background-image: none !important; border: 1px solid #25314d !important; border-radius: 14px !important; color: #fff !important; font: 700 16px 'Cairo','Segoe UI',Tahoma,sans-serif !important; box-shadow: none !important; text-shadow: none !important; }
+    html[data-layout="b"] .btn::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #42d7ff; flex: none; }
+    html[data-layout="b"] .btn.b-yellow::before { background: #ffc93c; }
+    html[data-layout="b"] .btn.b-blue::before { background: #4c8dff; }
+    html[data-layout="b"] .btn.b-red::before { background: #ff5c7a; }
+    html[data-layout="b"] .btn.b-green::before { background: #22d39a; }
+    html[data-layout="b"] .btn.b-gray::before { background: #8a96b4; }
+    html[data-layout="b"] .btn.b-amber::before { background: #ffb020; }
+    html[data-layout="b"] .btn.b-indigo::before { background: #7c83ff; }
+    html[data-layout="b"] .btn.b-purple::before { background: #a08cff; }
+    html[data-layout="b"] .btn:hover { background: #14213d !important; border-color: #42d7ff !important; }
+    html[data-layout="b"] .btn .emo, html[data-layout="b"] .card-title .emo { display: none !important; }
+    html[data-layout="b"] input, html[data-layout="b"] textarea, html[data-layout="b"] select { background: #0a1226 !important; border: 1px solid #25314d !important; border-radius: 10px !important; color: #fff !important; }
   }
 </style>
 </head>
@@ -1296,6 +1343,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <button type="button" data-sec="channels"><span class="dot"></span>القنوات والأدوات</button>
   <button type="button" data-sec="cccam"><span class="dot"></span>CCcam</button>
   <button type="button" data-sec="terminal"><span class="dot"></span>التيرمنال</button>
+  <button type="button" data-sec="contact"><span class="dot"></span>تواصل معانا</button>
   <div class="ver">ONLINE4TECH</div>
 </nav>
 <div class="wrap">
@@ -1311,6 +1359,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <div class="brand-tagline">خليك دايما اونلاين</div>
     </div>
     <h1>ONLINE TECHNOLOGY · لوحة التحكم المتكاملة</h1>
+    <div class="bhead">
+      <div><div class="bhead-title" id="bhead_title"></div><div class="bhead-sub" id="bhead_sub"></div></div>
+      <div class="conn-pill off" id="conn_pill"><span class="dot"></span><span id="conn_txt"></span></div>
+    </div>
   </div>
 
   <div class="stats">
@@ -1761,13 +1813,58 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <script>
 (function () {
   var root = document.documentElement;
+  var TITLES = {
+    quick: ['التحكم السريع', 'إدارة الرسيفر واللوحة بضغطة واحدة'], iptv: ['IPTV والبلجنات', 'إدارة اشتراك IPTV وبلجنات التشغيل'],
+    emu: ['الإيميولاتور', ''], channels: ['القنوات والأدوات', ''], cccam: ['CCcam', ''], terminal: ['التيرمنال', ''], contact: ['تواصل معانا', '']
+  };
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+  function el(id) { return document.getElementById(id); }
+  function cleanText(t) { return (t || '').replace(/^[^\p{L}\p{N}]+/u, '').trim(); }
+
+  // leading emoji of buttons / card titles go into a span so design 2 can hide them (design 1 shows them as before)
+  var EMO = /^(\s*)((?:\p{Extended_Pictographic}|\uFE0F|\u200D|\u20E3)+)\s*/u;
+  try {
+    each('.btn, .card-title', function (n) {
+      var t = n.firstChild; if (!t || t.nodeType !== 3) return;
+      var m = t.nodeValue.match(EMO); if (!m) return;
+      var sp = document.createElement('span'); sp.className = 'emo'; sp.textContent = m[2] + ' ';
+      t.nodeValue = t.nodeValue.slice(m[0].length); n.insertBefore(sp, t);
+    });
+  } catch (e) {}
+
+  function pageHead() {
+    var c = root.getAttribute('data-sec') || 'quick', t = TITLES[c] || TITLES.quick, sub = t[1];
+    if (!sub) { var card = document.querySelector('.wrap > .' + c + '-card .card-title'); sub = card ? cleanText(card.textContent) : ''; }
+    if (el('bhead_title')) el('bhead_title').textContent = t[0];
+    if (el('bhead_sub')) el('bhead_sub').textContent = sub;
+  }
   function paint() {
     var l = root.getAttribute('data-layout'), c = root.getAttribute('data-sec');
     each('.layout-switch button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-layout') === l)); });
     each('.side button[data-sec]', function (b) { if (b.getAttribute('data-sec') === c) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    pageHead();
   }
+
+  // connection pill + progress bars follow the live stats the page already loads
+  function pill() {
+    var e = el('s_emu'), on = !!e && e.textContent.trim() !== '' && e.textContent.trim() !== '...';
+    var p = el('conn_pill'); if (!p) return;
+    if (on) p.classList.remove('off'); else p.classList.add('off');
+    el('conn_txt').textContent = (on ? 'الرسيفر متصل' : 'جاري الاتصال') + ' · ' + location.hostname;
+  }
+  function bar(id, color) {
+    var e = el(id); if (!e) return; var m = e.textContent.match(/(\d+(?:\.\d+)?)\s*%/); var st = e.closest('.stat'); if (!st) return;
+    if (!m) { st.classList.remove('has-bar'); return; }
+    st.classList.add('has-bar'); st.style.setProperty('--p', Math.min(100, parseFloat(m[1])) + '%'); st.style.setProperty('--c', color);
+  }
+  function stats() { pill(); bar('s_ram', '#42d7ff'); bar('s_flash', '#3de0a8'); }
+  try {
+    var mo = new MutationObserver(stats);
+    ['s_emu', 's_ram', 's_flash'].forEach(function (id) { if (el(id)) mo.observe(el(id), { childList: true, characterData: true, subtree: true }); });
+  } catch (e) {}
+  stats();
+
   each('.layout-switch button', function (b) {
     b.addEventListener('click', function () { var v = b.getAttribute('data-layout'); root.setAttribute('data-layout', v); save('o4t_layout', v); paint(); window.scrollTo(0, 0); });
   });
